@@ -2,15 +2,18 @@
 *Fast Reactive Art Creation Tool & Animation Layer*  
 *(Fractal is an acronym for **F**lexible **R**eactive **A**rt **C**reation **T**ool **L**ayer)*  
 
----
+---  
 
 ## Overview  
 
 FractalS0ul is a lightweight Python application that generates complex, real‑time 2‑D patterns on a CUDA‑enabled GPU.  It blends procedural graphics (Mandala, Perlin‑Noise, Cymatics) with optional neural‑style transfer, low‑frequency oscillators (LFOs), and audio‑reactive modulation.  The resulting visuals can be exported as PNG, short MP4 clips, or full‑track audio‑video movies.  
 
-> The project was originally called **CUDA‑Perlin‑Mandala Studio** and is now released under the name **FractalS0ul**.
+> The project was originally called **CUDA‑Perlin‑Mandala Studio** and is now released under the name **FractalS0ul**.  
 
----
+> **Fast Neural Style examples are from the PyTorch Examples repository**  
+> <https://github.com/pytorch/examples/tree/main/fast_neural_style>  
+
+---  
 
 ## Features  
 
@@ -18,7 +21,7 @@ FractalS0ul is a lightweight Python application that generates complex, real‑t
 |---------|-------------------|
 | **GPU‑powered rendering** | 1280 × 720 preview at ~30 fps on an RTX 2060 |
 | **Procedural scenes** | *Mandala*, *Perlin Noise*, *Cymatics* |
-| **Neural style transfer** | 4 pre‑trained models: Mosaic, Candy, Rain Princess, Udnie |
+| **Neural style transfer** | 4 pre‑trained models: Mosaic, Candy, Rain Princess, Udnie (examples taken from PyTorch's fast‑neural‑style repo) |
 | **LFO modulation** | 4 LFOs (Zoom, Speed, Colour, Style) at 0.1 Hz |
 | **Audio reactivity** | Bass → zoom, treble → frequency & colour |
 | **Preset carousel** | Save & load 10 favorite presets; auto‑switch on bar boundaries |
@@ -26,7 +29,7 @@ FractalS0ul is a lightweight Python application that generates complex, real‑t
 | **Preview window** | Separate canvas, fullscreen toggle |
 | **Style comparison** | View all style models side‑by‑side |
 
----
+---  
 
 ## System Requirements  
 
@@ -39,9 +42,9 @@ FractalS0ul is a lightweight Python application that generates complex, real‑t
 | Python | 3.10+ | 3.11 |
 | Packages | `torch`, `torchvision`, `torchaudio`, `imageio`, `imageio‑ffmpeg`, `numpy`, `pillow` | |
 
-> **Audio playback** works only on Windows via the `winsound` module.  Linux/macOS can still analyze audio and export audio‑video.
+> **Audio playback** works only on Windows via the `winsound` module.  Linux/macOS can still analyze audio and export audio‑video.  
 
----
+---  
 
 ## Installation  
 
@@ -71,9 +74,9 @@ pip uninstall torch torchvision torchaudio
 pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu117
 ```
 
-*(Replace `cu117` with your CUDA version.)*
+*(Replace `cu117` with your CUDA version.)*  
 
----
+---  
 
 ## Usage  
 
@@ -84,9 +87,9 @@ pip install --pre torch torchvision torchaudio --index-url https://download.pyto
 5. **Save presets** – use *Save Current to Favorite…* to store a full state. Load a preset by clicking its slot.  
 6. **Add audio** – click *Browse Audio File…*, choose a track.  Press *Play* to hear it while the preview reacts.  
 7. **Export** – choose export format (monitor / phone / 4K), then click *Take Picture*, *Save 5 s*, *Save 30 s*, *Save 59 s*, or *Save Audio Video*.  
-8. **Preview window** – double‑click the preview canvas to toggle fullscreen; *Show Preview* brings it back.
+8. **Preview window** – double‑click the preview canvas to toggle fullscreen; *Show Preview* brings it back.  
 
----
+---  
 
 ## Controls  
 
@@ -103,15 +106,15 @@ pip install --pre torch torchvision torchaudio --index-url https://download.pyto
 | **Record MP4** | Render 5 s / 30 s / 59 s clip |
 | **Save Audio Video** | Render a full‑track MP4 with synchronized audio |
 
----
+---  
 
 ## Audio  
 
 * **Analysis** – FFmpeg decodes the track to mono float32, then a short‑time Fourier transform (2048‑point) extracts bass (32–256 Hz) and treble (500–9000 Hz) envelopes.  
 * **Playback** – Windows only (via `winsound`).  The GUI allows you to edit BPM (30–300) and preset interval (1–256 bars).  
-* **Preset carousel** – During a full‑track export, the program automatically steps through your favorite presets every *N* bars.
+* **Preset carousel** – During a full‑track export, the program automatically steps through your favorite presets every *N* bars.  
 
----
+---  
 
 ## Export  
 
@@ -122,9 +125,9 @@ pip install --pre torch torchvision torchaudio --index-url https://download.pyto
 | **Audio‑video** | Monitor / Phone / 4K | 30 fps | Full track, audio muxed with FFmpeg |
 
 Export files are saved to the repo root with names like  
-`cuda_perlin_mandala_monitor_1920x1080_20240612_153045.png`.
+`cuda_perlin_mandala_monitor_1920x1080_20240612_153045.png`.  
 
----
+---  
 
 ## Extending the Demo  
 
@@ -135,7 +138,7 @@ Export files are saved to the repo root with names like
 | **New LFO** | Update `LFO_RATE_HZ`/`LFO_PHASES`; UI will auto‑detect. |
 | **Custom audio analysis** | Replace `analyze_audio_samples` with your own algorithm. |
 
----
+---  
 
 ## Contributing  
 
@@ -144,9 +147,9 @@ Export files are saved to the repo root with names like
 3. Commit your changes and run the demo.  
 4. Open a Pull Request.  
 
-All contributions—new engines, styles, UI tweaks, documentation—are welcome!
+All contributions—new engines, styles, UI tweaks, documentation—are welcome!  
 
----
+---  
 
 ## License  
 
