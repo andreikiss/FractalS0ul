@@ -86,7 +86,7 @@ pip install --pre torch torchvision torchaudio --index-url https://download.pyto
 4. **Toggle LFOs** – click the *LFO* button next to a slider; the LED indicates active/inactive.  
 5. **Save presets** – use *Save Current to Favorite…* to store a full state. Load a preset by clicking its slot.  
 6. **Add audio** – click *Browse Audio File…*, choose a track.  Press *Play* to hear it while the preview reacts.  
-7. **Export** – choose export format (monitor / phone / 4K), then click *Take Picture*, *Save 5 s*, *Save 30 s*, *Save 59 s*, or *Save Audio Video*.  
+7. **Export** – choose export format (monitor / phone / 4K) and, if needed, another export folder with *Change...*, then click *Take Picture*, *Save 5 s*, *Save 30 s*, *Save 59 s*, or *Save Audio Video*.  
 8. **Preview window** – double‑click the preview canvas to toggle fullscreen; *Show Preview* brings it back.  
 
 ---  
@@ -102,6 +102,7 @@ pip install --pre torch torchvision torchaudio --index-url https://download.pyto
 | **Audio sensitivity** | 0–200 % scaling for bass/treble reactivity |
 | **Audio influence** | Enable/disable bass‑zoom, treble‑frequency, treble‑colour |
 | **Export format** | 1920×1080 (monitor), 1080×1920 (phone), 3840×2160 (4K) |
+| **Export folder** | Where exports are saved; *Change...* picks another folder until the app is closed |
 | **Take Picture** | Render a single frame at chosen resolution |
 | **Record MP4** | Render 5 s / 30 s / 59 s clip |
 | **Save Audio Video** | Render a full‑track MP4 with synchronized audio |
@@ -124,7 +125,7 @@ pip install --pre torch torchvision torchaudio --index-url https://download.pyto
 | **MP4 (short)** | Monitor / Phone / 4K | 30 fps | 5 s, 30 s, or 59 s |
 | **Audio‑video** | Monitor / Phone / 4K | 30 fps | Full track, audio muxed with FFmpeg |
 
-Export files are saved to the repo root with names like  
+Export files are saved to a `FractalS0ul` folder in your pictures directory (Windows: your *Pictures* folder, also when it is redirected, e.g. to OneDrive; Linux: the XDG pictures directory, e.g. `~/Bilder/FractalS0ul`; otherwise `~/Pictures/FractalS0ul`), created on first export. Use *Change...* next to *Export folder* to pick another folder; the choice is kept until the app is closed. Files get names like  
 `cuda_perlin_mandala_monitor_1920x1080_20240612_153045.png`.  
 
 ---  
