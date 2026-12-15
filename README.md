@@ -155,4 +155,27 @@ All contributions—new engines, styles, UI tweaks, documentation—are welcome!
 
 MIT – see [LICENSE](LICENSE).  
 
+The bundled `fast_neural_style/` directory is third-party code under its own license (see [Credits](#credits)).  
+
+---  
+
+## Credits  
+
+### Fast Neural Style (PyTorch Examples)
+
+The `fast_neural_style/` directory is an unmodified copy of the
+[fast_neural_style example](https://github.com/pytorch/examples/tree/main/fast_neural_style)
+from the [PyTorch Examples](https://github.com/pytorch/examples) repository
+(identical to commit [`993a98a`](https://github.com/pytorch/examples/tree/993a98a67a4850d6b2d45cb35a0e9d29332a66c3/fast_neural_style)).
+This covers the source code and the example images. The pre-trained models in
+`saved_models/` (and `saved_models.zip`) are the ones the example's
+`download_saved_models.py` fetches from the PyTorch authors' download link.
+
+* **Copyright:** © 2017, PyTorch contributors
+* **License:** BSD 3-Clause, see [fast_neural_style/LICENSE](fast_neural_style/LICENSE).
+  It is not covered by FractalS0ul's MIT license.
+* **Method:** Johnson, Alahi, Fei-Fei,
+  [Perceptual Losses for Real-Time Style Transfer and Super-Resolution](https://arxiv.org/abs/1603.08155) (2016),
+  with [Instance Normalization](https://arxiv.org/abs/1607.08022) by Ulyanov, Vedaldi, Lempitsky (2016).
+
 ---
