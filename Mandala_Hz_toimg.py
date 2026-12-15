@@ -1,10 +1,13 @@
+import ctypes
 from datetime import datetime
 import json
 import math
 import re
 import subprocess
+import sys
 import tempfile
 import time
+import uuid
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog
@@ -41,6 +44,8 @@ SCENE_NAMES = PROCEDURAL_SCENE_NAMES + tuple(
 )
 SCENE_BUTTON_COLUMNS = 4
 FAVORITE_PRESET_COUNT = 10
+EXPORT_DIRECTORY_NAME = "FractalS0ul"  # subfolder of the pictures folder
+WINDOWS_PICTURES_FOLDER_ID = "33E28130-4E1E-4676-835A-98395C3BC3BB"  # FOLDERID_Pictures
 SCENE_TRANSITION_SECONDS = 1.0
 LFO_RATE_HZ = 0.1
 LFO_PHASES = {
@@ -99,6 +104,92 @@ def format_track_length(duration_seconds):
     if hours:
         return f"{hours}:{minutes:02d}:{seconds:02d}"
     return f"{minutes:02d}:{seconds:02d}"
+
+
+def get_xdg_pictures_directory():
+    """Return the user's XDG pictures directory, or None if it is unknown.
+
+    On Linux the pictures folder can have a localized name (for example
+    ~/Bilder on a German system), so ask xdg-user-dir instead of assuming
+    ~/Pictures. Returns None if xdg-user-dir is not installed, fails, or
+    reports no pictures folder (it then prints the home directory itself).
+    """
+    try:
+        result = subprocess.run(
+            ["xdg-user-dir", "PICTURES"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        # xdg-user-dir is not installed
+        return None
+    if result.returncode != 0:
+        return None
+
+    directory = Path(result.stdout.strip())
+    if not directory.is_absolute() or directory == Path.home():
+        return None
+    return directory
+
+
+class WindowsGuid(ctypes.Structure):
+    """GUID structure as the Windows API expects it."""
+
+    _fields_ = [
+        ("Data1", ctypes.c_uint32),
+        ("Data2", ctypes.c_uint16),
+        ("Data3", ctypes.c_uint16),
+        ("Data4", ctypes.c_ubyte * 8),
+    ]
+
+
+def get_windows_pictures_directory():
+    """Return the user's Windows pictures folder, or None if it is unknown.
+
+    Asks Windows for the "Pictures" known folder instead of assuming
+    ~/Pictures, because the folder can be redirected, e.g. to OneDrive or
+    another drive. Returns None if Windows reports an error.
+    """
+    success = 0  # S_OK
+    default_flags = 0  # KF_FLAG_DEFAULT
+    folder_id = WindowsGuid.from_buffer_copy(
+        uuid.UUID(WINDOWS_PICTURES_FOLDER_ID).bytes_le
+    )
+    path_pointer = ctypes.c_wchar_p()
+    result = ctypes.windll.shell32.SHGetKnownFolderPath(
+        ctypes.byref(folder_id),
+        default_flags,
+        None,
+        ctypes.byref(path_pointer),
+    )
+    try:
+        if result != success:
+            return None
+        return Path(path_pointer.value)
+    finally:
+        # Windows allocates the path string; it must be freed even on error
+        ctypes.windll.ole32.CoTaskMemFree(path_pointer)
+
+
+def get_default_export_directory():
+    """Return the default folder for exported pictures and videos.
+
+    Exports go to a "FractalS0ul" folder inside the user's pictures folder,
+    not next to this script, so they do not pile up in the repository.
+    The folder is not created here; that happens on the first export.
+    """
+    if sys.platform == "win32":
+        pictures_directory = get_windows_pictures_directory()
+    elif sys.platform == "darwin":
+        pictures_directory = None  # macOS always uses ~/Pictures
+    else:
+        pictures_directory = get_xdg_pictures_directory()
+    if pictures_directory is None:
+        pictures_directory = Path.home() / "Pictures"
+
+    return pictures_directory / EXPORT_DIRECTORY_NAME
 
 
 class CUDAPerlinMandalaStudio:
@@ -482,6 +573,9 @@ class CUDAPerlinMandalaStudio:
 
         self.export_format = "monitor"
         self.export_format_buttons = {}
+        # the chosen export folder is kept only while the app is running
+        self.default_export_directory = get_default_export_directory()
+        self.export_directory = self.default_export_directory
         self.tooltip_window = None
         self.tooltip_after_id = None
         self.tooltip_text = None
@@ -495,6 +589,38 @@ class CUDAPerlinMandalaStudio:
         self.make_export_format_option(
             export_format_row, "hdx2", "HDx2"
         )
+
+        export_directory_row = tk.Frame(controls, bg="#141414")
+        export_directory_row.pack(fill="x", pady=(4, 4))
+        tk.Label(
+            export_directory_row,
+            text="Export folder:",
+            bg="#141414",
+            fg="#eeeeee",
+            font=("Segoe UI", 9, "bold"),
+        ).pack(side="left", padx=(6, 12))
+        self.export_directory_button = tk.Button(
+            export_directory_row,
+            text="Change...",
+            command=self.choose_export_directory,
+            bg="#333333",
+            fg="white",
+            font=("Segoe UI", 9, "bold"),
+            padx=12,
+            relief="flat",
+            cursor="hand2",
+        )
+        self.export_directory_button.pack(side="left")
+        self.export_directory_var = tk.StringVar(
+            value=str(self.export_directory)
+        )
+        tk.Label(
+            export_directory_row,
+            textvariable=self.export_directory_var,
+            bg="#141414",
+            fg="#aaaaaa",
+            font=("Segoe UI", 9),
+        ).pack(side="left", padx=12)
 
         action_bar = tk.Frame(controls, bg="#141414")
         action_bar.pack(fill="x", pady=(12, 0))
@@ -2046,6 +2172,43 @@ class CUDAPerlinMandalaStudio:
 
         self.root.after(33, self.update_loop)
 
+    def choose_export_directory(self):
+        """Let the user pick the export folder for the rest of this session."""
+        # start in the nearest existing folder; the default export folder
+        # does not exist before the first export
+        initial_directory = self.export_directory
+        while (
+            not initial_directory.is_dir()
+            and initial_directory != initial_directory.parent
+        ):
+            initial_directory = initial_directory.parent
+        selected_path = filedialog.askdirectory(
+            parent=self.root,
+            title="Select Export Folder",
+            initialdir=str(initial_directory),
+            mustexist=True,
+        )
+        if not selected_path:
+            return  # dialog cancelled
+        self.export_directory = Path(selected_path)
+        self.export_directory_var.set(str(self.export_directory))
+
+    def get_export_directory(self):
+        """Return the folder for the next export.
+
+        Creates the default folder if needed. A folder the user chose is not
+        created again if it has disappeared (e.g. an unplugged drive), so the
+        export fails with a clear message instead of writing somewhere else.
+        Raises OSError in both failure cases.
+        """
+        if self.export_directory == self.default_export_directory:
+            self.export_directory.mkdir(parents=True, exist_ok=True)
+        elif not self.export_directory.is_dir():
+            raise OSError(
+                f"The export folder does not exist:\n{self.export_directory}"
+            )
+        return self.export_directory
+
     def get_export_dimensions(self, export_format):
         if export_format == "monitor":
             return 1920, 1080
@@ -2076,7 +2239,7 @@ class CUDAPerlinMandalaStudio:
                 f"cuda_perlin_mandala_{export_format}_{rec_w}x{rec_h}_"
                 f"{timestamp}.png"
             )
-            output_path = Path(__file__).resolve().parent / filename
+            output_path = self.get_export_directory() / filename
             Image.fromarray(frame).save(output_path, format="PNG")
             messagebox.showinfo(
                 "Picture Saved",
@@ -2104,6 +2267,7 @@ class CUDAPerlinMandalaStudio:
             button.configure(state=state)
         for button in self.export_format_buttons.values():
             button.configure(state=state)
+        self.export_directory_button.configure(state=state)
         if self.audio_export_button is not None:
             self.audio_export_button.configure(
                 state=(
@@ -2173,7 +2337,7 @@ class CUDAPerlinMandalaStudio:
                 f"cuda_perlin_mandala_{export_format}_{rec_w}x{rec_h}_"
                 f"{duration_seconds}s_{timestamp}.mp4"
             )
-            output_path = Path(__file__).resolve().parent / filename
+            output_path = self.get_export_directory() / filename
             writer = imageio.get_writer(
                 str(output_path),
                 fps=fps,
@@ -2286,7 +2450,7 @@ class CUDAPerlinMandalaStudio:
                 f"cuda_perlin_mandala_audio_{export_format}_{rec_w}x{rec_h}_"
                 f"fulltrack_{interval_bars}barinterval_{timestamp}.mp4"
             )
-            output_directory = Path(__file__).resolve().parent
+            output_directory = self.get_export_directory()
             output_path = output_directory / output_name
             mux_temporary_path = None
             with tempfile.TemporaryDirectory(
@@ -2402,7 +2566,7 @@ class CUDAPerlinMandalaStudio:
             )
             messagebox.showinfo(
                 "Audio Video Export Complete",
-                f"Saved video with audio:\n{output_name}",
+                f"Saved video with audio:\n{output_path}",
                 parent=self.root,
             )
         except (OSError, RuntimeError, ValueError) as error:
