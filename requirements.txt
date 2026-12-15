@@ -1,0 +1,7 @@
+# runtime dependencies of Mandala_Hz_toimg.py
+# (tkinter is part of Python; on Debian/Ubuntu install it with: sudo apt install python3-tk)
+torch>=2.6
+numpy
+pillow
+imageio
+imageio-ffmpeg
