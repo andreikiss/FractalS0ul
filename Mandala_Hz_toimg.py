@@ -198,11 +198,13 @@ class CUDAPerlinMandalaStudio:
         self.root.title("CUDA Perlin & Mandala Studio")
         self.root.configure(bg="#141414")
 
-        if not torch.cuda.is_available():
-            raise RuntimeError(
-                "CUDA is not available. Check your PyTorch CUDA installation."
-            )
-        self.device = torch.device("cuda")
+        # fall back to the cpu so the app also starts without a cuda gpu
+        if torch.cuda.is_available():
+            self.device = torch.device("cuda")
+            self.device_label = f"GPU Active: {torch.cuda.get_device_name(0)}"
+        else:
+            self.device = torch.device("cpu")
+            self.device_label = "CPU (no CUDA GPU found)"
         self.style_models = self.load_style_models()
 
         self.preview_w, self.preview_h = 1280, 720
@@ -626,7 +628,7 @@ class CUDAPerlinMandalaStudio:
         action_bar.pack(fill="x", pady=(12, 0))
         tk.Label(
             action_bar,
-            text=f"GPU Active: {torch.cuda.get_device_name(0)} | Audio: optional",
+            text=f"{self.device_label} | Audio: optional",
             bg="#141414",
             fg="#00ffcc",
             font=("Segoe UI", 9, "bold"),
