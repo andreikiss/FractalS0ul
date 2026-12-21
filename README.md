@@ -37,10 +37,10 @@ FractalS0ul is a lightweight Python application that generates complex, real‑t
 |-----------|---------|-------------|
 | CPU | 64‑bit, 2 GHz | 4+ cores |
 | GPU | NVIDIA 3rd‑gen (CUDA 11+) | RTX 3070 / A100 |
-| CUDA | 11.7 | 12.x (if supported) |
+| CUDA | 11.8 | 12.x (if supported) |
 | OS | Windows 10+, macOS 11+, Ubuntu 20.04+ | |
 | Python | 3.10+ | 3.11 |
-| Packages | `torch`, `torchvision`, `torchaudio`, `imageio`, `imageio‑ffmpeg`, `numpy`, `pillow` | |
+| Packages | `torch`, `imageio`, `imageio‑ffmpeg`, `numpy`, `pillow` (see `requirements.txt`), `tkinter` | |
 
 > **Audio playback** works only on Windows via the `winsound` module.  Linux/macOS can still analyze audio and export audio‑video.  
 
@@ -50,7 +50,7 @@ FractalS0ul is a lightweight Python application that generates complex, real‑t
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/<your‑handle>/FractalS0ul.git
+git clone https://github.com/andreikiss/FractalS0ul.git
 cd FractalS0ul
 
 # 2. Create a virtual environment (optional but recommended)
@@ -59,6 +59,8 @@ source venv/bin/activate          # Windows: venv\Scripts\activate
 
 # 3. Install dependencies
 pip install -r requirements.txt
+# Linux: tkinter is a separate system package, e.g. on Debian/Ubuntu:
+#   sudo apt install python3-tk
 
 # 4. Verify CUDA
 python -c "import torch; print('CUDA?', torch.cuda.is_available(), torch.cuda.get_device_name(0))"
@@ -70,11 +72,19 @@ python Mandala_Hz_toimg.py
 > If you see `CUDA is not available`, reinstall PyTorch with a CUDA‑enabled wheel that matches your GPU’s driver.  
 
 ```bash
-pip uninstall torch torchvision torchaudio
-pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu117
+pip uninstall torch
+pip install torch --index-url https://download.pytorch.org/whl/cu126
 ```
 
-*(Replace `cu117` with your CUDA version.)*  
+*(Replace `cu126` with a CUDA version your driver supports; <https://pytorch.org/get-started/locally/> lists the current ones.)*  
+
+**Without an NVIDIA GPU**, the CPU‑only build of PyTorch is a much smaller download:
+
+```bash
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+```
+
+> The app itself still requires CUDA at the moment (see [issue #5](https://github.com/andreikiss/FractalS0ul/issues/5)).  
 
 ---  
 
