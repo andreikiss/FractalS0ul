@@ -44,7 +44,9 @@ SCENE_NAMES = PROCEDURAL_SCENE_NAMES + tuple(
 )
 SCENE_BUTTON_COLUMNS = 4
 FAVORITE_PRESET_COUNT = 10
-EXPORT_DIRECTORY_NAME = "FractalS0ul"  # subfolder of the pictures folder
+APP_NAME = "FractalS0ul"
+EXPORT_DIRECTORY_NAME = APP_NAME  # subfolder of the pictures folder
+EXPORT_FILE_PREFIX = "fractals0ul"  # start of every export file name
 WINDOWS_PICTURES_FOLDER_ID = "33E28130-4E1E-4676-835A-98395C3BC3BB"  # FOLDERID_Pictures
 SCENE_TRANSITION_SECONDS = 1.0
 LFO_RATE_HZ = 0.1
@@ -195,7 +197,7 @@ def get_default_export_directory():
 class CUDAPerlinMandalaStudio:
     def __init__(self, root):
         self.root = root
-        self.root.title("CUDA Perlin & Mandala Studio")
+        self.root.title(APP_NAME)
         self.root.configure(bg="#141414")
 
         if not torch.cuda.is_available():
@@ -253,7 +255,7 @@ class CUDAPerlinMandalaStudio:
         self.style_comparison_photos = []
 
         self.preview_window = tk.Toplevel(root)
-        self.preview_window.title("CUDA Perlin & Mandala Preview")
+        self.preview_window.title(f"{APP_NAME} – Preview")
         self.preview_window.geometry(f"{self.preview_w}x{self.preview_h}")
         self.preview_fullscreen = False
         self.preview_window.protocol(
@@ -748,7 +750,7 @@ class CUDAPerlinMandalaStudio:
             return
 
         window = tk.Toplevel(self.root)
-        window.title("Fast Neural Style Model Examples")
+        window.title(f"{APP_NAME} – Model Examples")
         window.configure(bg="#141414")
         window.geometry("900x850")
         window.protocol("WM_DELETE_WINDOW", self.close_model_examples)
@@ -813,7 +815,7 @@ class CUDAPerlinMandalaStudio:
             self.style_comparison_window.destroy()
 
         window = tk.Toplevel(self.root)
-        window.title("Style Comparison")
+        window.title(f"{APP_NAME} – Style Comparison")
         window.configure(bg="#141414")
         window.geometry("1240x660")
         window.protocol("WM_DELETE_WINDOW", self.close_style_comparison)
@@ -2236,7 +2238,7 @@ class CUDAPerlinMandalaStudio:
             frame = self.render_cuda_frame(grids, self.time_step, lfo_time)
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             filename = (
-                f"cuda_perlin_mandala_{export_format}_{rec_w}x{rec_h}_"
+                f"{EXPORT_FILE_PREFIX}_{export_format}_{rec_w}x{rec_h}_"
                 f"{timestamp}.png"
             )
             output_path = self.get_export_directory() / filename
@@ -2334,7 +2336,7 @@ class CUDAPerlinMandalaStudio:
             grids = self.create_coordinate_grids(rec_w, rec_h)
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             filename = (
-                f"cuda_perlin_mandala_{export_format}_{rec_w}x{rec_h}_"
+                f"{EXPORT_FILE_PREFIX}_{export_format}_{rec_w}x{rec_h}_"
                 f"{duration_seconds}s_{timestamp}.mp4"
             )
             output_path = self.get_export_directory() / filename
@@ -2447,7 +2449,7 @@ class CUDAPerlinMandalaStudio:
 
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             output_name = (
-                f"cuda_perlin_mandala_audio_{export_format}_{rec_w}x{rec_h}_"
+                f"{EXPORT_FILE_PREFIX}_audio_{export_format}_{rec_w}x{rec_h}_"
                 f"fulltrack_{interval_bars}barinterval_{timestamp}.mp4"
             )
             output_directory = self.get_export_directory()
