@@ -1,4 +1,4 @@
-# FractalS0ul  
+# <img src="assets/logo.svg" alt="FractalS0ul" width="600">  
 *Fast Reactive Art Creation Tool & Animation Layer*  
 *(Fractal is an acronym for **F**lexible **R**eactive **A**rt **C**reation **T**ool **L**ayer)*  
 
